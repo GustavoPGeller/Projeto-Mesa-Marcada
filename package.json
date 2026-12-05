@@ -1,0 +1,24 @@
+{
+  "name": "projeto-mesa-marcada",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GustavoPGeller/Projeto-Mesa-Marcada.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/GustavoPGeller/Projeto-Mesa-Marcada/issues"
+  },
+  "homepage": "https://github.com/GustavoPGeller/Projeto-Mesa-Marcada#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
