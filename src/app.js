@@ -10,6 +10,7 @@ app.get('/api/status', (req, res) => {
 });
 
 app.use('/api/mesas', require('./routes/mesas'));
+app.use('/api/usuarios', require('./routes/usuarios'));
 
 // tratamento de erros: precisa ficar depois das rotas
 app.use((err, req, res, next) => {
