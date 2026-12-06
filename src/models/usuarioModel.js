@@ -10,4 +10,11 @@ async function criar(nome, email, senhaHash) {
   return rows[0];
 }
 
-module.exports = { criar };
+async function buscarPorEmail(email) {
+  const { rows } = await pool.query(
+    'SELECT * FROM usuarios WHERE email = $1', [email]
+  );
+  return rows[0];
+}
+
+module.exports = { criar, buscarPorEmail };
