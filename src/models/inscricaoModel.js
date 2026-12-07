@@ -59,4 +59,11 @@ async function listarPorMesa(mesaId) {
   return rows;
 }
 
-module.exports = { inscrever, cancelar, listarPorMesa };
+async function idsDoUsuario(usuarioId) {
+  const { rows } = await pool.query(
+    'SELECT mesa_id FROM inscricoes WHERE usuario_id = $1', [usuarioId]
+  );
+  return rows.map((r) => r.mesa_id);
+}
+
+module.exports = { inscrever, cancelar, listarPorMesa, idsDoUsuario };

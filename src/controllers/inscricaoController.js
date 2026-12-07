@@ -44,4 +44,8 @@ async function listar(req, res) {
   res.status(200).json(await inscricaoModel.listarPorMesa(mesaId));
 }
 
-module.exports = { inscrever, cancelar, listar };
+async function minhas(req, res) {
+  res.status(200).json(await inscricaoModel.idsDoUsuario(req.session.usuarioId));
+}
+
+module.exports = { inscrever, cancelar, listar, minhas };

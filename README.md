@@ -135,6 +135,7 @@ Relações:
 | POST | `/api/login` | público | 200, 400, 401 |
 | POST | `/api/logout` | logado | 204, 401 |
 | GET | `/api/eu` | logado | 200, 401 |
+| GET | `/api/minhas-inscricoes` | logado | 200, 401 |
 | GET | `/api/mesas` | público | 200 |
 | GET | `/api/mesas/:id` | público | 200, 400, 404 |
 | POST | `/api/mesas` | logado | 201, 400, 401 |
@@ -177,7 +178,8 @@ Limitações da versão 1.0:
 - As sessões ficam na memória: reiniciar o servidor desloga todos.
 - Não há limite de tentativas de login, token CSRF nem recuperação de senha.
 - Não há testes automatizados; os testes foram feitos pela interface e por requisições manuais.
-- A interface é simples. O cancelamento de inscrição e a lista de jogadores ainda não têm tela (a API já existe).
+- A interface é simples. A lista de jogadores inscritos e a edição/exclusão de mesas ainda não têm tela (a API já existe).
+- O cancelamento de inscrição tem tela: a rota `GET /api/minhas-inscricoes` informa ao frontend em quais mesas o usuário está inscrito, para trocar o botão "Inscrever-me" por "Cancelar inscrição".
 
 Próximos passos:
 - Mesa virtual com fichas de personagem completas e suas características.

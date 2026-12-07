@@ -1,6 +1,7 @@
 const lista = document.getElementById('lista-mesas');
 const mensagem = document.getElementById('mensagem');
 let usuarioAtual = null; // quem está logado (ou null)
+let minhasInscricoes = []; // IDs das mesas em que o usuário logado está inscrito
 
 function criarCartao(mesa) {
   const cartao = document.createElement('article');
@@ -20,18 +21,28 @@ function criarCartao(mesa) {
 
   cartao.append(titulo, detalhes);
 
-  // o botão só aparece para quem está logado e não é o mestre da mesa
+  // o mestre não se inscreve na própria mesa
   if (usuarioAtual && usuarioAtual.id !== mesa.mestre_id) {
+    const inscrito = minhasInscricoes.includes(mesa.id);
+
+    if (inscrito) {
+      const marca = document.createElement('p');
+      marca.textContent = 'Você está inscrito nesta mesa.';
+      cartao.append(marca);
+    }
+
     const botao = document.createElement('button');
-    botao.textContent = 'Inscrever-me';
+    botao.textContent = inscrito ? 'Cancelar inscrição' : 'Inscrever-me';
     botao.addEventListener('click', async () => {
       try {
-        const resposta = await fetch(`/api/mesas/${mesa.id}/inscricoes`, { method: 'POST' });
+        const resposta = await fetch(`/api/mesas/${mesa.id}/inscricoes`, {
+          method: inscrito ? 'DELETE' : 'POST'
+        });
         if (!resposta.ok) {
-          aviso.textContent = (await resposta.json()).erro; // 409, 400, 404...
+          aviso.textContent = (await resposta.json()).erro;
           return;
         }
-        carregarMesas(); // vagas atualizadas
+        carregarMesas(); // atualiza vagas e botões
       } catch {
         aviso.textContent = 'Não foi possível falar com o servidor.';
       }
@@ -47,8 +58,15 @@ async function carregarMesas() {
   try {
     const resposta = await fetch('/api/mesas');
     if (!resposta.ok) throw new Error('Não foi possível carregar as mesas');
-
     const mesas = await resposta.json();
+
+    // só quem está logado tem inscrições para consultar
+    minhasInscricoes = [];
+    if (usuarioAtual) {
+      const r = await fetch('/api/minhas-inscricoes');
+      if (r.ok) minhasInscricoes = await r.json();
+    }
+
     lista.replaceChildren(...mesas.map(criarCartao));
     mensagem.textContent = mesas.length ? '' : 'Nenhuma mesa cadastrada ainda.';
   } catch (erro) {
