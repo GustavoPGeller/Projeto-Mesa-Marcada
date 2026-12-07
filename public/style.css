@@ -41,3 +41,5 @@ button {
 
 [hidden] { display: none !important; }
 header { display: flex; justify-content: space-between; align-items: center; }
+
+textarea { padding: 0.5rem; border-radius: 6px; border: 1px solid #444; font: inherit; }

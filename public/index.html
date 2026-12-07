@@ -16,6 +16,7 @@
     <h2>Mesas disponíveis</h2>
     <p id="mensagem" role="status"></p>
     <section id="lista-mesas" class="grade"></section>
+
     <section id="area-login">
       <h2>Entrar</h2>
       <form id="form-login">
@@ -25,6 +26,21 @@
       </form>
       <p id="msg-login" role="status"></p>
     </section>
+
+    <section id="area-criar-mesa" hidden>
+      <h2>Criar mesa</h2>
+      <form id="form-mesa">
+        <label>Título <input type="text" name="titulo" required maxlength="100"></label>
+        <label>Sistema <input type="text" name="sistema" required maxlength="60"></label>
+        <label>Local <input type="text" name="local" required maxlength="150"></label>
+        <label>Data e hora <input type="datetime-local" name="data_hora" required></label>
+        <label>Vagas <input type="number" name="vagas" required min="1" max="50"></label>
+        <label>Descrição <textarea name="descricao" rows="3"></textarea></label>
+        <button type="submit">Criar mesa</button>
+      </form>
+      <p id="msg-mesa" role="status"></p>
+    </section>
+
     <section id="area-conta">
       <h2>Criar conta</h2>
       <form id="form-cadastro">
