@@ -1,0 +1,32 @@
+:root {
+  --fundo: #0f0c15;
+  --cartao: #1b1626;
+  --destaque: #8b5cf6;
+  --texto: #ece8f4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+header, main { padding: 1rem; max-width: 1000px; margin: 0 auto; }
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.cartao {
+  background: var(--cartao);
+  border-left: 4px solid var(--destaque);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.cartao h3 { margin-top: 0; }
