@@ -20,7 +20,6 @@ function validarMesa(corpo) {
   if (!dados.sistema || dados.sistema.length > 60) return { erro: 'Sistema obrigatório, até 60 caracteres' };
   if (!dados.local || dados.local.length > 150) return { erro: 'Local obrigatório, até 150 caracteres' };
 
-  // SEU DESAFIO: validar as vagas aqui (inteiro entre 1 e 50)
   if (!Number.isInteger(dados.vagas) || dados.vagas < 1 || dados.vagas > 50) {
     return { erro: 'Informe um número válido de vagas' };
   }
