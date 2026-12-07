@@ -9,12 +9,22 @@
 <body>
   <header>
     <h1>Mesa Marcada</h1>
+    <div id="barra-usuario"></div>
   </header>
 
   <main>
     <h2>Mesas disponíveis</h2>
     <p id="mensagem" role="status"></p>
     <section id="lista-mesas" class="grade"></section>
+    <section id="area-login">
+      <h2>Entrar</h2>
+      <form id="form-login">
+        <label>E-mail <input type="email" name="email" required></label>
+        <label>Senha <input type="password" name="senha" required></label>
+        <button type="submit">Entrar</button>
+      </form>
+      <p id="msg-login" role="status"></p>
+    </section>
     <section id="area-conta">
       <h2>Criar conta</h2>
       <form id="form-cadastro">
