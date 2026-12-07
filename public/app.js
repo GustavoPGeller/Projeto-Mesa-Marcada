@@ -32,3 +32,30 @@ async function carregarMesas() {
 }
 
 carregarMesas();
+
+const formCadastro = document.getElementById('form-cadastro');
+const msgCadastro = document.getElementById('msg-cadastro');
+
+formCadastro.addEventListener('submit', async (evento) => {
+  evento.preventDefault(); // impede o recarregamento da página
+
+  const dados = Object.fromEntries(new FormData(formCadastro));
+
+  try {
+    const resposta = await fetch('/api/usuarios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados)
+    });
+    const corpo = await resposta.json();
+
+    if (!resposta.ok) {
+      msgCadastro.textContent = corpo.erro; // mostra o 400 ou o 409
+      return;
+    }
+    msgCadastro.textContent = `Conta criada! Bem-vindo, ${corpo.nome}.`;
+    formCadastro.reset();
+  } catch {
+    msgCadastro.textContent = 'Não foi possível falar com o servidor.';
+  }
+});
