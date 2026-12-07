@@ -11,7 +11,7 @@ app.use(session({
   cookie: {
     httpOnly: true,        // o JavaScript da página não lê o cookie
     sameSite: 'lax',       // limita o envio vindo de outros sites
-    secure: false,         // mudaremos para true com o HTTPS
+    secure: true,         // cookie só trafega por HTTPS
     maxAge: 60 * 60 * 1000 // 1 hora
   }
 }));
