@@ -22,7 +22,7 @@ Regras principais:
 | Banco de dados | PostgreSQL 18 em Docker (Docker Compose), driver `pg` |
 | Autenticação | `express-session` (sessão com cookie) e `bcrypt` (hash de senha) |
 | Configuração | `dotenv` |
-| Frontend | HTML, CSS e JavaScript puro, com `fetch` |
+| Frontend | HTML, CSS e JavaScript puro, com `fetch`; janelas com `<dialog>` e tema por variáveis CSS |
 | HTTPS | certificado local gerado com `mkcert` |
 | Versionamento | Git e GitHub |
 | Editor | VS Code |
@@ -99,6 +99,7 @@ navegador (fetch) → rotas → middlewares → controllers → models → Postg
 ```
 .
 ├── public/                 # frontend: index.html, style.css, app.js
+│   └── img/                # logo e ícone da aba (SVG)
 ├── src/
 │   ├── controllers/        # mesa, inscrição, usuário e autenticação
 │   ├── data/               # db.js (conexão) e schema.sql
@@ -112,6 +113,18 @@ navegador (fetch) → rotas → middlewares → controllers → models → Postg
 ├── package.json
 └── README.md
 ```
+
+### Interface (frontend)
+
+Uma única página (`public/index.html`), sem frameworks:
+
+- **Cabeçalho fixo** com logo, links "Mesas" e "Sobre", botão de entrar e, depois do login, o nome do usuário, "Criar mesa" e "Sair". No celular, os itens ficam num menu ☰.
+- **Mesas:** lista em cartões que se ajustam à largura da tela (CSS grid). Cada cartão mostra título, sistema, data, local, vagas restantes e mestre, com o botão de inscrever ou cancelar inscrição (escondido para o mestre da mesa).
+- **Janelas** (`<dialog>`) para login/cadastro, criação de mesa e confirmação de inscrição/cancelamento.
+- **Sobre:** apresentação do projeto e perguntas frequentes (FAQ, com `<details>`).
+- **Rodapé** com o nome do projeto, o autor e o link do GitHub.
+- **Visual:** tema escuro roxo, com cores centralizadas em variáveis CSS (`:root`). Animações são reduzidas para quem ativa `prefers-reduced-motion`.
+- **Logo e ícone da aba:** um d20 em SVG, em duas versões (traço claro e traço escuro). O ícone da aba muda conforme o tema do navegador (`prefers-color-scheme`). O site é genérico de RPG e não usa marcas nem identidade visual de nenhum sistema.
 
 ## 5. Banco de dados
 
@@ -178,17 +191,19 @@ Limitações da versão 1.0:
 - As sessões ficam na memória: reiniciar o servidor desloga todos.
 - Não há limite de tentativas de login, token CSRF nem recuperação de senha.
 - Não há testes automatizados; os testes foram feitos pela interface e por requisições manuais.
-- A interface é simples. A lista de jogadores inscritos e a edição/exclusão de mesas ainda não têm tela (a API já existe).
+- A lista de jogadores inscritos e a edição/exclusão de mesas ainda não têm tela (a API já existe).
+- O tema claro ainda não foi implementado; hoje existe apenas o tema escuro.
 - O cancelamento de inscrição tem tela: a rota `GET /api/minhas-inscricoes` informa ao frontend em quais mesas o usuário está inscrito, para trocar o botão "Inscrever-me" por "Cancelar inscrição".
 
 Próximos passos:
 - Mesa virtual com fichas de personagem completas e suas características.
 - "Escudo do mestre", em que o mestre vê e altera dados dos seus jogadores.
+- Tema claro com botão para alternar.
 - Mensagem de confirmação de inscrição e melhorias de usabilidade.
 
 ## 10. Uso de Inteligência Artificial
 
-O projeto foi desenvolvido com o apoio do **Claude (modelo Sonnet 5.5, da Anthropic)**. A IA ajudou no planejamento, na escrita e na revisão do código, e o autor executou os testes e fez os commits.
+O projeto foi desenvolvido com o apoio do **Claude (modelo Sonnet 5.5, da Anthropic)**. A IA ajudou no planejamento, na escrita e na revisão do código, e o autor executou os testes e fez os commits. Os arquivos SVG do logo também foram criados com o Claude. **[CONFIRMAR]**
 
 ## Autor
 
