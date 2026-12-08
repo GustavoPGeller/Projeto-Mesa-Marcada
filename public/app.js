@@ -1,25 +1,122 @@
-const lista = document.getElementById('lista-mesas');
-const mensagem = document.getElementById('mensagem');
-let usuarioAtual = null; // quem está logado (ou null)
-let minhasInscricoes = []; // IDs das mesas em que o usuário logado está inscrito
+// =========================================================
+// Mesa Marcada: frontend
+// Fala com a API por fetch e atualiza a página pelo DOM.
+// =========================================================
 
+// ---------- estado ----------
+let usuarioAtual = null;     // quem está logado (ou null)
+let minhasInscricoes = [];   // IDs das mesas em que o usuário logado está inscrito
+
+// ---------- elementos da página ----------
+const $ = (id) => document.getElementById(id);
+
+const lista = $('lista-mesas');
+const mensagem = $('mensagem');           // estado da lista (vazia, erro)
+const avisoGlobal = $('aviso-global');    // resultado das ações do usuário
+const menu = $('menu');
+const menuBotao = $('menu-botao');
+const botaoLogin = $('botao-login');
+const linkCriarMesa = $('link-criar-mesa');
+const botaoNovaMesa = $('botao-nova-mesa');
+const barraUsuario = $('barra-usuario');
+
+const dialogoLogin = $('dialogo-login');
+const dialogoMesa = $('dialogo-mesa');
+const dialogoConfirmar = $('dialogo-confirmar');
+const vistaLogin = $('vista-login');
+const vistaCadastro = $('vista-cadastro');
+
+const formLogin = $('form-login');
+const formCadastro = $('form-cadastro');
+const formMesa = $('form-mesa');
+const msgLogin = $('msg-login');
+const msgCadastro = $('msg-cadastro');
+const msgMesa = $('msg-mesa');
+
+const ERRO_REDE = 'Não foi possível falar com o servidor.';
+
+// ---------- comunicação com a API ----------
+// Devolve { ok, status, dados }. O 204 não tem corpo, por isso dados fica null.
+async function chamarApi(metodo, url, corpo) {
+  const resposta = await fetch(url, {
+    method: metodo,
+    headers: corpo ? { 'Content-Type': 'application/json' } : {},
+    body: corpo ? JSON.stringify(corpo) : undefined
+  });
+  const dados = resposta.status === 204 ? null : await resposta.json();
+  return { ok: resposta.ok, status: resposta.status, dados };
+}
+
+// ---------- janelas (dialog) ----------
+// Clicar fora da janela (no fundo escuro) fecha.
+document.querySelectorAll('dialog').forEach((dialogo) => {
+  dialogo.addEventListener('click', (evento) => {
+    if (evento.target === dialogo) dialogo.close();
+  });
+});
+
+// Botões com data-fechar (o "×") fecham a janela em que estão.
+document.querySelectorAll('[data-fechar]').forEach((botao) => {
+  botao.addEventListener('click', () => botao.closest('dialog').close());
+});
+
+// Abre a janela de confirmação e devolve true (Confirmar) ou false (Voltar, Esc ou clique fora).
+function confirmar(texto) {
+  $('texto-confirmacao').textContent = texto;
+  dialogoConfirmar.returnValue = '';
+  dialogoConfirmar.showModal();
+  return new Promise((resolver) => {
+    dialogoConfirmar.addEventListener(
+      'close',
+      () => resolver(dialogoConfirmar.returnValue === 'sim'),
+      { once: true }
+    );
+  });
+}
+
+// ---------- menu do celular ----------
+function fecharMenu() {
+  menu.classList.remove('aberto');
+  menuBotao.setAttribute('aria-expanded', 'false');
+}
+
+menuBotao.addEventListener('click', () => {
+  const aberto = menu.classList.toggle('aberto');
+  menuBotao.setAttribute('aria-expanded', String(aberto));
+});
+
+// qualquer clique em link ou botão do menu fecha o menu
+menu.addEventListener('click', (evento) => {
+  if (evento.target.closest('a, button')) fecharMenu();
+});
+
+// ---------- lista de mesas ----------
 function criarCartao(mesa) {
   const cartao = document.createElement('article');
   cartao.className = 'cartao';
 
   const titulo = document.createElement('h3');
-  titulo.textContent = mesa.titulo;
+  titulo.textContent = mesa.titulo; // textContent: o texto nunca vira HTML (evita XSS)
 
-  const detalhes = document.createElement('p');
+  const descricao = document.createElement('p');
+  descricao.className = 'descricao';
+  descricao.textContent = mesa.descricao || 'Sem descrição.';
+
   const data = new Date(mesa.data_hora).toLocaleString('pt-BR');
-  detalhes.textContent =
-    `${mesa.sistema} · ${data} · ${mesa.local} · ` +
-    `${mesa.vagas_restantes} de ${mesa.vagas} vagas · Mestre: ${mesa.mestre}`;
+  const linha1 = document.createElement('p');
+  linha1.className = 'meta';
+  linha1.textContent = `${mesa.sistema} · ${data} · ${mesa.local}`;
+
+  const linha2 = document.createElement('p');
+  linha2.className = 'meta';
+  linha2.textContent =
+    `${mesa.vagas_restantes} de ${mesa.vagas} ${mesa.vagas === 1 ? 'vaga' : 'vagas'} · Mestre: ${mesa.mestre}`;
 
   const aviso = document.createElement('p');
+  aviso.className = 'meta';
   aviso.setAttribute('role', 'status');
 
-  cartao.append(titulo, detalhes);
+  cartao.append(titulo, descricao, linha1, linha2);
 
   // o mestre não se inscreve na própria mesa
   if (usuarioAtual && usuarioAtual.id !== mesa.mestre_id) {
@@ -27,24 +124,37 @@ function criarCartao(mesa) {
 
     if (inscrito) {
       const marca = document.createElement('p');
+      marca.className = 'inscrito';
       marca.textContent = 'Você está inscrito nesta mesa.';
       cartao.append(marca);
     }
 
     const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'botao';
     botao.textContent = inscrito ? 'Cancelar inscrição' : 'Inscrever-me';
+
     botao.addEventListener('click', async () => {
+      const pergunta = inscrito
+        ? `Cancelar a sua inscrição em "${mesa.titulo}"?`
+        : `Confirmar a sua inscrição em "${mesa.titulo}"?`;
+      if (!await confirmar(pergunta)) return;
+
       try {
-        const resposta = await fetch(`/api/mesas/${mesa.id}/inscricoes`, {
-          method: inscrito ? 'DELETE' : 'POST'
-        });
-        if (!resposta.ok) {
-          aviso.textContent = (await resposta.json()).erro;
+        const r = await chamarApi(
+          inscrito ? 'DELETE' : 'POST',
+          `/api/mesas/${mesa.id}/inscricoes`
+        );
+        if (!r.ok) {
+          aviso.textContent = r.dados.erro; // 400, 401, 403, 404 ou 409
           return;
         }
+        avisoGlobal.textContent = inscrito
+          ? `Inscrição cancelada em "${mesa.titulo}".`
+          : `Inscrição confirmada em "${mesa.titulo}"!`;
         carregarMesas(); // atualiza vagas e botões
       } catch {
-        aviso.textContent = 'Não foi possível falar com o servidor.';
+        aviso.textContent = ERRO_REDE;
       }
     });
     cartao.append(botao);
@@ -56,117 +166,134 @@ function criarCartao(mesa) {
 
 async function carregarMesas() {
   try {
-    const resposta = await fetch('/api/mesas');
-    if (!resposta.ok) throw new Error('Não foi possível carregar as mesas');
-    const mesas = await resposta.json();
+    const r = await chamarApi('GET', '/api/mesas');
+    if (!r.ok) throw new Error('Não foi possível carregar as mesas');
 
     // só quem está logado tem inscrições para consultar
     minhasInscricoes = [];
     if (usuarioAtual) {
-      const r = await fetch('/api/minhas-inscricoes');
-      if (r.ok) minhasInscricoes = await r.json();
+      const minhas = await chamarApi('GET', '/api/minhas-inscricoes');
+      if (minhas.ok) minhasInscricoes = minhas.dados;
     }
 
-    lista.replaceChildren(...mesas.map(criarCartao));
-    mensagem.textContent = mesas.length ? '' : 'Nenhuma mesa cadastrada ainda.';
+    lista.replaceChildren(...r.dados.map(criarCartao));
+    mensagem.textContent = r.dados.length ? '' : 'Nenhuma mesa cadastrada ainda.';
   } catch (erro) {
     mensagem.textContent = erro.message;
   }
 }
 
-const formCadastro = document.getElementById('form-cadastro');
-const msgCadastro = document.getElementById('msg-cadastro');
-
-formCadastro.addEventListener('submit', async (evento) => {
-  evento.preventDefault(); // impede o recarregamento da página
-
-  const dados = Object.fromEntries(new FormData(formCadastro));
-
-  try {
-    const resposta = await fetch('/api/usuarios', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dados)
-    });
-    const corpo = await resposta.json();
-
-    if (!resposta.ok) {
-      msgCadastro.textContent = corpo.erro; // mostra o 400 ou o 409
-      return;
-    }
-    msgCadastro.textContent = `Conta criada! Bem-vindo, ${corpo.nome}.`;
-    formCadastro.reset();
-  } catch {
-    msgCadastro.textContent = 'Não foi possível falar com o servidor.';
-  }
-});
-
-const barraUsuario = document.getElementById('barra-usuario');
-const areaLogin = document.getElementById('area-login');
-const areaConta = document.getElementById('area-conta');
-const formLogin = document.getElementById('form-login');
-const msgLogin = document.getElementById('msg-login');
-
-// Troca o que aparece na tela conforme haja alguém logado ou não
+// ---------- quem está logado ----------
+// Troca o que aparece na tela conforme haja alguém logado ou não.
 function mostrarUsuario(usuario) {
   usuarioAtual = usuario;
+  botaoLogin.hidden = Boolean(usuario);
+  barraUsuario.hidden = !usuario;
+  linkCriarMesa.hidden = !usuario;
+  botaoNovaMesa.hidden = !usuario;
   barraUsuario.replaceChildren();
-  areaLogin.hidden = Boolean(usuario);
-  areaConta.hidden = Boolean(usuario);
-  document.getElementById('area-criar-mesa').hidden = !usuario;
 
   if (usuario) {
     const ola = document.createElement('span');
-    ola.textContent = `Olá, ${usuario.nome} `;
+    ola.textContent = `Olá, ${usuario.nome}`;
 
     const sair = document.createElement('button');
+    sair.type = 'button';
+    sair.className = 'link';
     sair.textContent = 'Sair';
     sair.addEventListener('click', async () => {
-      await fetch('/api/logout', { method: 'POST' });
+      try {
+        await chamarApi('POST', '/api/logout');
+      } catch {
+        // mesmo sem resposta, a tela volta ao estado de visitante
+      }
+      avisoGlobal.textContent = '';
       mostrarUsuario(null);
     });
+
     barraUsuario.append(ola, sair);
   }
 
   carregarMesas(); // redesenha a lista, pois os botões dependem do login
 }
 
-// Ao abrir a página, descobre se já existe uma sessão
+// Ao abrir a página, descobre se já existe uma sessão.
 async function verificarSessao() {
   try {
-    const resposta = await fetch('/api/eu');
-    mostrarUsuario(resposta.ok ? await resposta.json() : null);
+    const r = await chamarApi('GET', '/api/eu');
+    mostrarUsuario(r.ok ? r.dados : null);
   } catch {
     mostrarUsuario(null);
   }
 }
 
+// ---------- login e cadastro ----------
+function mostrarVista(nome) {
+  vistaLogin.hidden = nome !== 'login';
+  vistaCadastro.hidden = nome !== 'cadastro';
+}
+
+botaoLogin.addEventListener('click', () => {
+  msgLogin.textContent = '';
+  mostrarVista('login');
+  dialogoLogin.showModal();
+});
+
+$('ir-cadastro').addEventListener('click', () => {
+  msgCadastro.textContent = '';
+  mostrarVista('cadastro');
+});
+
+$('ir-login').addEventListener('click', () => {
+  msgLogin.textContent = '';
+  mostrarVista('login');
+});
+
 formLogin.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
+  evento.preventDefault(); // impede o recarregamento da página
   const dados = Object.fromEntries(new FormData(formLogin));
 
   try {
-    const resposta = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dados)
-    });
-    const corpo = await resposta.json();
-
-    if (!resposta.ok) {
-      msgLogin.textContent = corpo.erro; // mostra o 400 ou o 401
+    const r = await chamarApi('POST', '/api/login', dados);
+    if (!r.ok) {
+      msgLogin.textContent = r.dados.erro; // 400 ou 401
       return;
     }
     msgLogin.textContent = '';
     formLogin.reset();
-    mostrarUsuario(corpo);
+    dialogoLogin.close();
+    mostrarUsuario(r.dados);
   } catch {
-    msgLogin.textContent = 'Não foi possível falar com o servidor.';
+    msgLogin.textContent = ERRO_REDE;
   }
 });
 
-const formMesa = document.getElementById('form-mesa');
-const msgMesa = document.getElementById('msg-mesa');
+formCadastro.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  const dados = Object.fromEntries(new FormData(formCadastro));
+
+  try {
+    const r = await chamarApi('POST', '/api/usuarios', dados);
+    if (!r.ok) {
+      msgCadastro.textContent = r.dados.erro; // 400 ou 409
+      return;
+    }
+    formCadastro.reset();
+    mostrarVista('login');
+    msgLogin.textContent = `Conta criada, ${r.dados.nome}! Agora entre com o seu e-mail e a sua senha.`;
+  } catch {
+    msgCadastro.textContent = ERRO_REDE;
+  }
+});
+
+// ---------- criar mesa ----------
+function abrirCriarMesa() {
+  msgMesa.textContent = '';
+  dialogoMesa.showModal();
+}
+
+linkCriarMesa.addEventListener('click', abrirCriarMesa);
+botaoNovaMesa.addEventListener('click', abrirCriarMesa);
 
 formMesa.addEventListener('submit', async (evento) => {
   evento.preventDefault();
@@ -176,23 +303,19 @@ formMesa.addEventListener('submit', async (evento) => {
   dados.data_hora = new Date(dados.data_hora).toISOString();
 
   try {
-    const resposta = await fetch('/api/mesas', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(dados)
-    });
-    const corpo = await resposta.json();
-
-    if (!resposta.ok) {
-      msgMesa.textContent = corpo.erro; // 400 ou 401
+    const r = await chamarApi('POST', '/api/mesas', dados);
+    if (!r.ok) {
+      msgMesa.textContent = r.dados.erro; // 400 ou 401
       return;
     }
-    msgMesa.textContent = `Mesa "${corpo.titulo}" criada!`;
     formMesa.reset();
+    dialogoMesa.close();
+    avisoGlobal.textContent = `Mesa "${r.dados.titulo}" criada!`;
     carregarMesas();
   } catch {
-    msgMesa.textContent = 'Não foi possível falar com o servidor.';
+    msgMesa.textContent = ERRO_REDE;
   }
 });
 
+// ---------- início ----------
 verificarSessao();

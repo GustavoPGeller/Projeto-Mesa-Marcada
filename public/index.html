@@ -3,31 +3,159 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mesa Marcada: encontre, crie e entre em mesas de RPG.">
   <title>Mesa Marcada</title>
+  <!-- ícone da aba: versão escura ou clara conforme o tema do navegador -->
+  <link rel="icon" type="image/svg+xml" href="img/d20-modo-claro.svg" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="img/d20-modo-escuro.svg" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Mesa Marcada</h1>
-    <div id="barra-usuario"></div>
+
+  <!-- ========== CABEÇALHO ========== -->
+  <header class="topo">
+    <a class="logo" href="#inicio">
+      <img src="img/d20-modo-escuro.svg" alt="" width="32" height="32">
+      <span>Mesa Marcada</span>
+    </a>
+
+    <button type="button" class="menu-botao" id="menu-botao"
+            aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
+
+    <nav class="menu" id="menu" aria-label="Principal">
+      <a href="#mesas">Mesas</a>
+      <a href="#sobre">Sobre</a>
+      <!-- aparece só para quem está logado -->
+      <button type="button" class="link" id="link-criar-mesa" hidden>Criar mesa</button>
+      <!-- troca de lugar com o botão de login quando alguém entra -->
+      <button type="button" class="botao" id="botao-login">Login</button>
+      <span class="usuario" id="barra-usuario" hidden></span>
+    </nav>
   </header>
 
-  <main>
-    <h2>Mesas disponíveis</h2>
-    <p id="mensagem" role="status"></p>
-    <section id="lista-mesas" class="grade"></section>
+  <main id="inicio">
 
-    <section id="area-login">
-      <h2>Entrar</h2>
-      <form id="form-login">
-        <label>E-mail <input type="email" name="email" required></label>
-        <label>Senha <input type="password" name="senha" required></label>
-        <button type="submit">Entrar</button>
-      </form>
-      <p id="msg-login" role="status"></p>
+    <!-- ========== APRESENTAÇÃO ========== -->
+    <section class="apresentacao">
+      <h1>Encontre a sua mesa de RPG</h1>
+      <p>Veja as mesas abertas, entre em uma e reúna o seu grupo, ou crie a sua e seja o mestre.</p>
+      <a class="botao" href="#mesas">Ver mesas</a>
     </section>
 
-    <section id="area-criar-mesa" hidden>
+    <!-- ========== MESAS ========== -->
+    <section id="mesas" class="secao">
+      <h2>Mesas disponíveis</h2>
+      <p id="mensagem" role="status"></p>
+      <p id="aviso-global" role="status"></p>
+      <div id="lista-mesas" class="grade"></div>
+
+      <div class="acoes">
+        <button type="button" class="botao" id="botao-nova-mesa" hidden>Criar mesa</button>
+      </div>
+    </section>
+
+    <!-- ========== SOBRE ========== -->
+    <section id="sobre" class="secao">
+      <h2>Sobre</h2>
+      <p>
+        A Mesa Marcada é um mural de mesas de RPG. Ela serve para organizar quem joga,
+        quando e onde, sem depender de longas conversas em grupos de mensagens.
+        O site não é ligado a nenhum sistema de RPG: o mestre escreve o sistema da sua mesa.
+      </p>
+
+      <h3>Perguntas frequentes</h3>
+      <div class="faq">
+        <details>
+          <summary>Preciso de conta para ver as mesas?</summary>
+          <p>Não. A lista de mesas é pública. A conta só é necessária para se inscrever ou criar uma mesa.</p>
+        </details>
+        <details>
+          <summary>Como me inscrevo em uma mesa?</summary>
+          <p>Entre na sua conta, escolha uma mesa e clique em "Inscrever-me". Você verá uma janela para confirmar a inscrição.</p>
+        </details>
+        <details>
+          <summary>Como cancelo a minha inscrição?</summary>
+          <p>Na mesa em que você está inscrito, o botão passa a ser "Cancelar inscrição". A vaga volta para a mesa.</p>
+        </details>
+        <details>
+          <summary>Por que não vejo o botão de inscrição na minha própria mesa?</summary>
+          <p>Quem cria a mesa é o mestre dela, e o mestre não ocupa uma vaga de jogador.</p>
+        </details>
+        <details>
+          <summary>O que acontece quando a mesa está lotada?</summary>
+          <p>Todas as vagas estão ocupadas e novas inscrições são recusadas, com um aviso na tela. Se alguém cancelar, a vaga volta a ficar livre.</p>
+        </details>
+        <details>
+          <summary>Posso me inscrever em uma mesa que já aconteceu?</summary>
+          <p>Não. Mesas com data passada não aceitam inscrições.</p>
+        </details>
+        <details>
+          <summary>Posso me inscrever duas vezes na mesma mesa?</summary>
+          <p>Não. Cada pessoa ocupa uma única vaga por mesa.</p>
+        </details>
+        <details>
+          <summary>Quais sistemas de RPG posso usar?</summary>
+          <p>Qualquer um. O campo "Sistema" é livre: o mestre escreve o nome do sistema ao criar a mesa.</p>
+        </details>
+        <details>
+          <summary>Quem pode alterar ou excluir uma mesa?</summary>
+          <p>Somente o mestre que a criou. Essa função ainda não está disponível pela interface.</p>
+        </details>
+        <details>
+          <summary>Esqueci a minha senha. E agora?</summary>
+          <p>Ainda não existe recuperação de senha. Por isso, guarde a sua com cuidado. As senhas são armazenadas de forma protegida (com hash), e nem o site consegue lê-las.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== RODAPÉ ========== -->
+  <footer class="rodape">
+    <p>Mesa Marcada · Projeto de Desenvolvimento Web · Gustavo Petry Geller</p>
+    <p>
+      <a href="https://github.com/GustavoPGeller/Projeto-Mesa-Marcada"
+         target="_blank" rel="noopener noreferrer">Código-fonte no GitHub</a>
+    </p>
+  </footer>
+
+  <!-- ========== JANELA: LOGIN E CRIAR CONTA ========== -->
+  <dialog id="dialogo-login" aria-label="Entrar ou criar conta">
+    <div class="conteudo">
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+
+      <div id="vista-login">
+        <h2>Entrar</h2>
+        <form id="form-login">
+          <label>E-mail <input type="email" name="email" required autocomplete="email"></label>
+          <label>Senha <input type="password" name="senha" required autocomplete="current-password"></label>
+          <button type="submit" class="botao">Entrar</button>
+        </form>
+        <p id="msg-login" role="status"></p>
+        <p class="troca">Ainda não tem conta?
+          <button type="button" class="link-texto" id="ir-cadastro">Criar conta?</button>
+        </p>
+      </div>
+
+      <div id="vista-cadastro" hidden>
+        <h2>Criar conta</h2>
+        <form id="form-cadastro">
+          <label>Nome <input type="text" name="nome" required maxlength="100" autocomplete="name"></label>
+          <label>E-mail <input type="email" name="email" required maxlength="150" autocomplete="email"></label>
+          <label>Senha (mínimo 8 caracteres) <input type="password" name="senha" required minlength="8" autocomplete="new-password"></label>
+          <button type="submit" class="botao">Cadastrar</button>
+        </form>
+        <p id="msg-cadastro" role="status"></p>
+        <p class="troca">Já tem conta?
+          <button type="button" class="link-texto" id="ir-login">Entrar</button>
+        </p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ========== JANELA: CRIAR MESA ========== -->
+  <dialog id="dialogo-mesa" aria-label="Criar mesa">
+    <div class="conteudo">
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
       <h2>Criar mesa</h2>
       <form id="form-mesa">
         <label>Título <input type="text" name="titulo" required maxlength="100"></label>
@@ -36,22 +164,22 @@
         <label>Data e hora <input type="datetime-local" name="data_hora" required></label>
         <label>Vagas <input type="number" name="vagas" required min="1" max="50"></label>
         <label>Descrição <textarea name="descricao" rows="3"></textarea></label>
-        <button type="submit">Criar mesa</button>
+        <button type="submit" class="botao">Criar mesa</button>
       </form>
       <p id="msg-mesa" role="status"></p>
-    </section>
+    </div>
+  </dialog>
 
-    <section id="area-conta">
-      <h2>Criar conta</h2>
-      <form id="form-cadastro">
-        <label>Nome <input type="text" name="nome" required maxlength="100"></label>
-        <label>E-mail <input type="email" name="email" required maxlength="150"></label>
-        <label>Senha <input type="password" name="senha" required minlength="8"></label>
-        <button type="submit">Cadastrar</button>
-      </form>
-      <p id="msg-cadastro" role="status"></p>
-    </section>
-  </main>
+  <!-- ========== JANELA: CONFIRMAÇÃO ========== -->
+  <dialog id="dialogo-confirmar" aria-labelledby="texto-confirmacao">
+    <form method="dialog" class="conteudo">
+      <p id="texto-confirmacao"></p>
+      <div class="acoes">
+        <button value="nao" class="botao secundario">Voltar</button>
+        <button value="sim" class="botao" autofocus>Confirmar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>

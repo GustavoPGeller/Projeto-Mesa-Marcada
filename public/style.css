@@ -1,45 +1,351 @@
+/* =========================================================
+   Mesa Marcada: estilos
+   Todas as cores ficam nas variáveis abaixo. Para criar o
+   tema claro, basta definir outro conjunto de valores para
+   essas mesmas variáveis; nenhuma outra regra precisa mudar.
+   ========================================================= */
+
 :root {
   --fundo: #0f0c15;
-  --cartao: #1b1626;
-  --destaque: #8b5cf6;
+  --superficie: #1b1626;
+  --superficie-2: #241d33;
+  --topo: #221a38;        /* fundo do cabeçalho: um tom mais claro que o fundo da página */
+  --borda: #3a2f52;
   --texto: #ece8f4;
+  --texto-suave: #b9b0cc;
+  --destaque: #8b5cf6;
+  --destaque-escuro: #6a3fd1;
+  --realce: #c4b5fd;      /* roxo claro: links em hover e foco */
+  --sobre-destaque: #ffffff; /* texto sobre botões roxos */
+  --sombra: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  --altura-topo: 4rem;
 }
+
+/* ---------- base ---------- */
 
 * { box-sizing: border-box; }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--altura-topo) + 1rem); /* o topo fixo não cobre o título da seção */
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
   background: var(--fundo);
   color: var(--texto);
 }
 
-header, main { padding: 1rem; max-width: 1000px; margin: 0 auto; }
+h1, h2, h3 { line-height: 1.2; }
+a { color: var(--realce); }
+
+[hidden] { display: none !important; } /* o atributo hidden precisa vencer qualquer display */
+
+:focus-visible {
+  outline: 3px solid var(--realce);
+  outline-offset: 2px;
+}
+
+/* ---------- cabeçalho ---------- */
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: var(--altura-topo);
+  padding: 0 1.25rem;
+  background: var(--topo);
+  border-bottom: 1px solid var(--borda);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* links e botões-link do menu: no hover mudam de cor, sublinham e crescem um pouco */
+.menu a,
+.menu .link {
+  display: inline-block;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  color: var(--texto);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.menu a:hover,
+.menu a:focus-visible,
+.menu .link:hover,
+.menu .link:focus-visible {
+  color: var(--realce);
+  text-decoration: underline;
+  transform: scale(1.08);
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--texto-suave);
+}
+
+/* botão de menu do celular: escondido no computador */
+.menu-botao {
+  display: none;
+  padding: 0.3rem 0.7rem;
+  font-size: 1.4rem;
+  color: var(--texto);
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ---------- botões ---------- */
+
+.botao {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sobre-destaque);
+  background: var(--destaque);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+/* hover do botão: fica mais escuro e sublinhado */
+.botao:hover,
+.botao:focus-visible {
+  background: var(--destaque-escuro);
+  text-decoration: underline;
+}
+
+.botao.secundario {
+  color: var(--texto);
+  background: transparent;
+  border-color: var(--borda);
+}
+
+.botao.secundario:hover,
+.botao.secundario:focus-visible {
+  background: var(--superficie-2);
+}
+
+.link-texto {
+  padding: 0;
+  font: inherit;
+  color: var(--realce);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- conteúdo ---------- */
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.apresentacao {
+  padding: 3rem 0 2rem;
+}
+
+.apresentacao h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.apresentacao p {
+  max-width: 40rem;
+  color: var(--texto-suave);
+}
+
+.secao { padding: 2rem 0; }
+.secao h2 { margin-top: 0; }
+
+.acoes {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ---------- cartões de mesa ---------- */
 
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); /* reorganiza sozinho conforme a largura */
   gap: 1rem;
 }
 
 .cartao {
-  background: var(--cartao);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
   border-left: 4px solid var(--destaque);
   border-radius: 8px;
-  padding: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.cartao h3 { margin-top: 0; }
+.cartao:hover {
+  transform: scale(1.02);
+  box-shadow: var(--sombra);
+}
 
-form { display: grid; gap: 0.75rem; max-width: 360px; }
+.cartao h3 { margin: 0; }
+.cartao p { margin: 0; }
+
+.cartao .descricao { color: var(--texto); }
+.cartao .meta { font-size: 0.9rem; color: var(--texto-suave); }
+.cartao .botao { align-self: flex-start; margin-top: 0.5rem; }
+.cartao .inscrito { font-size: 0.9rem; font-weight: 600; color: var(--realce); }
+
+/* ---------- sobre e perguntas frequentes ---------- */
+
+.faq details {
+  margin-bottom: 0.5rem;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.faq summary {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq summary:hover { color: var(--realce); }
+.faq details p { margin: 0; padding: 0 1rem 1rem; color: var(--texto-suave); }
+
+/* ---------- rodapé ---------- */
+
+.rodape {
+  margin-top: 2rem;
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  color: var(--texto-suave);
+  border-top: 1px solid var(--borda);
+}
+
+.rodape p { margin: 0.25rem 0; }
+
+/* ---------- janelas (dialog) ---------- */
+
+dialog {
+  width: min(92vw, 420px);
+  padding: 0;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+
+dialog .conteudo {
+  position: relative;
+  padding: 1.5rem;
+}
+
+dialog h2 { margin-top: 0; }
+
+.fechar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--texto-suave);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.fechar:hover { color: var(--realce); }
+
+dialog .acoes { justify-content: flex-end; margin-top: 1rem; }
+.troca { color: var(--texto-suave); }
+
+/* ---------- formulários ---------- */
+
+form { display: grid; gap: 0.75rem; }
 label { display: grid; gap: 0.25rem; }
-input { padding: 0.5rem; border-radius: 6px; border: 1px solid #444; }
-button {
-  padding: 0.6rem; border: 0; border-radius: 6px; cursor: pointer;
-  background: var(--destaque); color: #fff;
+
+input, textarea {
+  padding: 0.55rem;
+  font: inherit;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
 }
 
-[hidden] { display: none !important; }
-header { display: flex; justify-content: space-between; align-items: center; }
+/* ---------- celular ---------- */
 
-textarea { padding: 0.5rem; border-radius: 6px; border: 1px solid #444; font: inherit; }
+@media (max-width: 720px) {
+  .menu-botao { display: block; }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.75rem 1.25rem 1rem;
+    background: var(--topo);
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .menu.aberto { display: flex; }
+  .menu .botao { text-align: center; }
+  .usuario { justify-content: space-between; }
+}
+
+/* quem pede menos movimento não recebe animações */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .menu a:hover, .menu .link:hover, .cartao:hover { transform: none; }
+}
