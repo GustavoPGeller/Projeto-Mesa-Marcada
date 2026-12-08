@@ -8,6 +8,17 @@
   <!-- ícone da aba: versão escura ou clara conforme o tema do navegador -->
   <link rel="icon" type="image/svg+xml" href="img/d20-modo-claro.svg" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/svg+xml" href="img/d20-modo-escuro.svg" media="(prefers-color-scheme: dark)">
+  <!-- define o tema antes de a página aparecer, para não piscar o tema errado -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('tema'); } catch (e) {}
+      if (tema !== 'claro' && tema !== 'escuro') {
+        tema = window.matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro';
+      }
+      document.documentElement.dataset.tema = tema;
+    })();
+  </script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,7 +26,8 @@
   <!-- ========== CABEÇALHO ========== -->
   <header class="topo">
     <a class="logo" href="#inicio">
-      <img src="img/d20-modo-escuro.svg" alt="" width="32" height="32">
+      <img class="logo-escuro" src="img/d20-modo-escuro.svg" alt="" width="32" height="32">
+      <img class="logo-claro" src="img/d20-modo-claro.svg" alt="" width="32" height="32">
       <span>Mesa Marcada</span>
     </a>
 
@@ -25,6 +37,7 @@
     <nav class="menu" id="menu" aria-label="Principal">
       <a href="#mesas">Mesas</a>
       <a href="#sobre">Sobre</a>
+      <button type="button" class="botao-tema" id="botao-tema"></button>
       <!-- aparece só para quem está logado -->
       <button type="button" class="link" id="link-criar-mesa" hidden>Criar mesa</button>
       <!-- troca de lugar com o botão de login quando alguém entra -->

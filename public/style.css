@@ -1,8 +1,9 @@
 /* =========================================================
    Mesa Marcada: estilos
-   Todas as cores ficam nas variáveis abaixo. Para criar o
-   tema claro, basta definir outro conjunto de valores para
-   essas mesmas variáveis; nenhuma outra regra precisa mudar.
+   Todas as cores ficam nas variáveis abaixo. O tema escuro é o
+   padrão (:root); o tema claro redefine as mesmas variáveis
+   quando o <html> tem data-tema="claro". Nenhuma outra regra
+   precisa mudar.
    ========================================================= */
 
 :root {
@@ -18,9 +19,34 @@
   --realce: #c4b5fd;      /* roxo claro: links em hover e foco */
   --sobre-destaque: #ffffff; /* texto sobre botões roxos */
   --sombra: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --cortina: rgba(0, 0, 0, 0.65); /* fundo atrás das janelas */
 
   --altura-topo: 4rem;
+  color-scheme: dark; /* barras de rolagem e campos nativos combinam com o tema */
 }
+
+/* tema claro: bege com vermelho suave */
+:root[data-tema="claro"] {
+  --fundo: #faf5ec;
+  --superficie: #fffdf8;
+  --superficie-2: #f1e9db;
+  --topo: #efe6d6;
+  --borda: #dccfb8;
+  --texto: #2e2423;
+  --texto-suave: #6e5f5a;
+  --destaque: #b5453a;
+  --destaque-escuro: #8f2d23;
+  --realce: #9b2c20;
+  --sobre-destaque: #ffffff;
+  --sombra: 0 6px 18px rgba(90, 40, 30, 0.15);
+  --cortina: rgba(46, 36, 35, 0.45);
+  color-scheme: light;
+}
+
+/* cada tema mostra a sua versão do logo */
+.logo-claro { display: none; }
+:root[data-tema="claro"] .logo-escuro { display: none; }
+:root[data-tema="claro"] .logo-claro { display: inline; }
 
 /* ---------- base ---------- */
 
@@ -104,6 +130,25 @@ a { color: var(--realce); }
 .menu .link:focus-visible {
   color: var(--realce);
   text-decoration: underline;
+  transform: scale(1.08);
+}
+
+/* botão de trocar o tema: só o ícone */
+.menu .botao-tema {
+  padding: 0.3rem 0.6rem;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--texto);
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.menu .botao-tema:hover,
+.menu .botao-tema:focus-visible {
+  background: var(--superficie-2);
   transform: scale(1.08);
 }
 
@@ -276,7 +321,7 @@ dialog {
   box-shadow: var(--sombra);
 }
 
-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+dialog::backdrop { background: var(--cortina); }
 
 dialog .conteudo {
   position: relative;
@@ -343,9 +388,18 @@ input, textarea {
   .usuario { justify-content: space-between; }
 }
 
+/* troca de tema: o JavaScript liga a classe .trocando-tema por meio segundo,
+   e só nesse período as cores mudam devagar (fora dele nada é afetado) */
+html.trocando-tema,
+html.trocando-tema * {
+  transition: background-color 0.6s ease, color 0.6s ease,
+              border-color 0.6s ease, box-shadow 0.6s ease !important;
+}
+
 /* quem pede menos movimento não recebe animações */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
-  .menu a:hover, .menu .link:hover, .cartao:hover { transform: none; }
+  html.trocando-tema, html.trocando-tema * { transition: none !important; }
+  .menu a:hover, .menu .link:hover, .menu .botao-tema:hover, .cartao:hover { transform: none; }
 }

@@ -319,3 +319,31 @@ formMesa.addEventListener('submit', async (evento) => {
 
 // ---------- início ----------
 verificarSessao();
+
+// ---------- tema claro / escuro ----------
+// O tema inicial é definido por um pequeno script no <head> do index.html
+// (preferência salva ou tema do sistema). Aqui fica só o botão de trocar.
+const botaoTema = $('botao-tema');
+let temporizadorTema;
+
+function atualizarBotaoTema() {
+  const claro = document.documentElement.dataset.tema === 'claro';
+  // o botão mostra o tema para o qual ele leva
+  botaoTema.textContent = claro ? '🌙' : '☀️';
+  botaoTema.setAttribute('aria-label', claro ? 'Mudar para o tema escuro' : 'Mudar para o tema claro');
+  botaoTema.title = botaoTema.getAttribute('aria-label');
+}
+
+botaoTema.addEventListener('click', () => {
+  const raiz = document.documentElement;
+  const novo = raiz.dataset.tema === 'claro' ? 'escuro' : 'claro';
+  // liga a transição suave só durante a troca (ver .trocando-tema no CSS)
+  raiz.classList.add('trocando-tema');
+  raiz.dataset.tema = novo;
+  clearTimeout(temporizadorTema);
+  temporizadorTema = setTimeout(() => raiz.classList.remove('trocando-tema'), 700);
+  try { localStorage.setItem('tema', novo); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+  atualizarBotaoTema();
+});
+
+atualizarBotaoTema();

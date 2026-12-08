@@ -118,13 +118,13 @@ navegador (fetch) → rotas → middlewares → controllers → models → Postg
 
 Uma única página (`public/index.html`), sem frameworks:
 
-- **Cabeçalho fixo** com logo, links "Mesas" e "Sobre", botão de entrar e, depois do login, o nome do usuário, "Criar mesa" e "Sair". No celular, os itens ficam num menu ☰.
+- **Cabeçalho fixo** com logo, links "Mesas" e "Sobre", botão de trocar o tema, botão de entrar e, depois do login, o nome do usuário, "Criar mesa" e "Sair". No celular, os itens ficam num menu ☰.
 - **Mesas:** lista em cartões que se ajustam à largura da tela (CSS grid). Cada cartão mostra título, sistema, data, local, vagas restantes e mestre, com o botão de inscrever ou cancelar inscrição (escondido para o mestre da mesa).
 - **Janelas** (`<dialog>`) para login/cadastro, criação de mesa e confirmação de inscrição/cancelamento.
 - **Sobre:** apresentação do projeto e perguntas frequentes (FAQ, com `<details>`).
 - **Rodapé** com o nome do projeto, o autor e o link do GitHub.
-- **Visual:** tema escuro roxo, com cores centralizadas em variáveis CSS (`:root`). Animações são reduzidas para quem ativa `prefers-reduced-motion`.
-- **Logo e ícone da aba:** um d20 em SVG, em duas versões (traço claro e traço escuro). O ícone da aba muda conforme o tema do navegador (`prefers-color-scheme`). O site é genérico de RPG e não usa marcas nem identidade visual de nenhum sistema.
+- **Temas claro e escuro:** o escuro é roxo e o claro é bege com vermelho suave. Todas as cores ficam em variáveis CSS: o tema escuro em `:root` e o claro em `:root[data-tema="claro"]`, então nenhuma outra regra muda entre os temas. Na primeira visita, o site segue o tema do sistema (`prefers-color-scheme`); depois que o usuário clica no botão (ícone ☀️/🌙), a escolha fica salva no navegador (`localStorage`). Um pequeno script no `<head>` aplica o tema antes de a página aparecer, para não piscar o tema errado, e a troca tem uma transição suave de cores. Animações são reduzidas para quem ativa `prefers-reduced-motion`.
+- **Logo e ícone da aba:** um d20 em SVG, em duas versões (traço claro e traço escuro). O logo do cabeçalho acompanha o tema do site, e o ícone da aba muda conforme o tema do navegador (`prefers-color-scheme`). O site é genérico de RPG e não usa marcas nem identidade visual de nenhum sistema.
 
 ## 5. Banco de dados
 
@@ -192,18 +192,16 @@ Limitações da versão 1.0:
 - Não há limite de tentativas de login, token CSRF nem recuperação de senha.
 - Não há testes automatizados; os testes foram feitos pela interface e por requisições manuais.
 - A lista de jogadores inscritos e a edição/exclusão de mesas ainda não têm tela (a API já existe).
-- O tema claro ainda não foi implementado; hoje existe apenas o tema escuro.
 - O cancelamento de inscrição tem tela: a rota `GET /api/minhas-inscricoes` informa ao frontend em quais mesas o usuário está inscrito, para trocar o botão "Inscrever-me" por "Cancelar inscrição".
 
 Próximos passos:
 - Mesa virtual com fichas de personagem completas e suas características.
 - "Escudo do mestre", em que o mestre vê e altera dados dos seus jogadores.
-- Tema claro com botão para alternar.
 - Mensagem de confirmação de inscrição e melhorias de usabilidade.
 
 ## 10. Uso de Inteligência Artificial
 
-O projeto foi desenvolvido com o apoio do **Claude (modelo Sonnet 5.5, da Anthropic)**. A IA ajudou no planejamento, na escrita e na revisão do código, e o autor executou os testes e fez os commits. Os arquivos SVG do logo também foram criados com o Claude. **[CONFIRMAR]**
+O projeto foi desenvolvido com o apoio do **Claude (modelo Sonnet 5.5, da Anthropic)**. A IA ajudou no planejamento, na escrita e na revisão do código, e o autor participou das etapas, executou os testes e fez os commits. Os arquivos SVG do logo também foram criados com o Claude.
 
 ## Autor
 
