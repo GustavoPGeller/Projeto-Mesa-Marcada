@@ -45,10 +45,12 @@ npm install
 DB_HOST=localhost
 DB_PORT=5433
 DB_USER=mesa
-DB_PASSWORD=escolha_uma_senha
+DB_PASSWORD=troque_esta_senha
 DB_NAME=mesamarcada
-SESSION_SECRET=valor_criptografado
+SESSION_SECRET=um_valor_longo_e_aleatorio
 ```
+
+Use uma senha de banco só com letras e números, sem aspas nem espaços (caracteres como `$` e `#` são lidos de forma diferente pelo Docker Compose e pelo `dotenv`).
 
 Para gerar o `SESSION_SECRET`:
 
@@ -56,13 +58,15 @@ Para gerar o `SESSION_SECRET`:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-**2. Banco de dados.** Com o Docker Desktop aberto:
+**2. Banco de dados.** Com o Docker Desktop aberto e o `.env` já preenchido:
 
 ```bash
 docker compose up -d
 ```
 
 Na primeira vez, o container executa `src/data/schema.sql`, que cria as tabelas e insere os dados de exemplo (veja abaixo). Para recriar o banco do zero (**apaga todos os dados**): `docker compose down -v` e depois `docker compose up -d`.
+
+**Atenção:** a senha do banco só é gravada quando o banco é criado. Se você mudar o `DB_PASSWORD` depois do primeiro `docker compose up`, o app passa a receber `password authentication failed for user "mesa"`. Nesse caso, recrie o banco com `docker compose down -v` e `docker compose up -d`.
 
 **3. Certificado HTTPS local.**
 
