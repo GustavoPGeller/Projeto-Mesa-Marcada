@@ -24,11 +24,18 @@ CREATE TABLE inscricoes (
   PRIMARY KEY (usuario_id, mesa_id)
 );
 
--- Dados de exemplo (este usuário não serve para login)
+-- Dados de exemplo
+-- Senhas: admin@admin.com = admin123 | jogador1@ e jogador2@ = jogador123
 INSERT INTO usuarios (nome, email, senha_hash) VALUES
-  ('Mestre Exemplo', 'mestre@exemplo.test',
-   '$2b$10$VSWmXeVUcMeh1sBp9UQiIeDmUinUiT6h3uVDkcSNu0ARpol9mSgHe');
+  ('Admin', 'admin@admin.com', '$2b$12$QtYyva11DAMSR87xM6QwWOY2CrbHycYRZeexmpYhDqJIxk/WW2hxW'),
+  ('Jogador 1', 'jogador1@jogador.com', '$2b$12$nXz720EGpWXL4AVpxEZETurZXHHE2onyGpyMZLGQWWFO5Jb9ssLz6'),
+  ('Jogador 2', 'jogador2@jogador.com', '$2b$12$RQxCB3sPQE22PrmasR8wJOgmKAVozB//Tq5e/bsLz46KEPXTpoBIG');
 
 INSERT INTO mesas (titulo, sistema, descricao, data_hora, local, vagas, mestre_id) VALUES
-  ('A Casa no Fim da Rua', 'Ordem Paranormal', 'Aventura de uma noite',
-   '2026-12-19 19:00-03', 'Online', 4, 1);
+  ('Carga Mortal', 'Ordem Paranormal', 'Recupere um artefato misterioso no porto de Santos', '2026-12-19 19:00-03', 'Online', 4, 1),
+  ('Os Espinhos da Aurora Escarlate', 'Ordem Paranormal', 'Investigue diversos desaparecimentos em Aurora, a cidade das flores', '2026-12-20 19:00-03', 'Online', 3, 1),
+  ('Nas Profundezas', 'D&D', 'O grupo se encontra em um lugar estranho com criaturas jamais vistas antes!', '2026-12-21 19:00-03', 'Online', 1, 1);
+
+-- Jogador 1 na Mesa 2 (para demonstrar o cancelamento);
+-- Jogador 2 na Mesa 3, que tem 1 vaga (para demonstrar a mesa lotada)
+INSERT INTO inscricoes (usuario_id, mesa_id) VALUES (2, 2), (3, 3);
