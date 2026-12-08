@@ -110,11 +110,27 @@ test('GET /api/mesas/abc responde 400 e /api/mesas/999999999 responde 404', asyn
   assert.strictEqual((await chamar('GET', '/api/mesas/999999999')).status, 404);
 });
 
+test('GET /api/mesas/0 responde 400', async () => {
+  assert.strictEqual((await chamar('GET', '/api/mesas/0')).status, 400);
+});
+
 // ---------- autenticação ----------
 
 test('rota protegida sem login responde 401', async () => {
   const r = await chamar('POST', '/api/mesas', { corpo: dadosMesa() });
   assert.strictEqual(r.status, 401);
+});
+
+test('cadastro sem senha responde 400', async () => {
+  const email = `teste-auto-${Date.now()}-cadastro@teste.test`;
+  const ok = await chamar('POST', '/api/usuarios', { corpo: { nome: 'Fulano', email, senha: SENHA } });
+  assert.strictEqual(ok.status, 201);
+  assert.strictEqual(ok.dados.senha_hash, undefined);
+
+  const semSenha = await chamar('POST', '/api/usuarios', {
+  corpo: { nome: 'Fulano', email: `teste-auto-${Date.now()}-semsenha@teste.test` }
+  });
+  assert.strictEqual(semSenha.status, 400);
 });
 
 test('cadastro: 201 válido, 400 com senha curta, 409 com e-mail repetido', async () => {
