@@ -6,6 +6,7 @@
 // ---------- estado ----------
 let usuarioAtual = null;     // quem está logado (ou null)
 let minhasInscricoes = [];   // IDs das mesas em que o usuário logado está inscrito
+let mesaEmEdicao = null;     // a mesa que está sendo editada (ou null ao criar)
 
 // ---------- elementos da página ----------
 const $ = (id) => document.getElementById(id);
@@ -117,6 +118,40 @@ function criarCartao(mesa) {
   aviso.setAttribute('role', 'status');
 
   cartao.append(titulo, descricao, linha1, linha2);
+
+    // só o mestre da mesa vê Editar e Excluir
+  if (usuarioAtual && usuarioAtual.id === mesa.mestre_id) {
+    const acoes = document.createElement('div');
+    acoes.className = 'acoes';
+
+    const editar = document.createElement('button');
+    editar.type = 'button';
+    editar.className = 'botao';
+    editar.textContent = 'Editar';
+    editar.addEventListener('click', () => abrirEditarMesa(mesa));
+
+    const excluir = document.createElement('button');
+    excluir.type = 'button';
+    excluir.className = 'botao secundario';
+    excluir.textContent = 'Excluir';
+    excluir.addEventListener('click', async () => {
+      if (!await confirmar(`Excluir a mesa "${mesa.titulo}"? As inscrições também serão apagadas.`)) return;
+      try {
+        const r = await chamarApi('DELETE', `/api/mesas/${mesa.id}`);
+        if (!r.ok) {
+          aviso.textContent = r.dados.erro; // 400, 401, 403 ou 404
+          return;
+        }
+        avisoGlobal.textContent = `Mesa "${mesa.titulo}" excluída.`;
+        carregarMesas();
+      } catch {
+        aviso.textContent = ERRO_REDE;
+      }
+    });
+
+    acoes.append(editar, excluir);
+    cartao.append(acoes);
+  }
 
   // o mestre não se inscreve na própria mesa
   if (usuarioAtual && usuarioAtual.id !== mesa.mestre_id) {
@@ -287,8 +322,33 @@ formCadastro.addEventListener('submit', async (evento) => {
 });
 
 // ---------- criar mesa ----------
+// converte a data do servidor para o formato do campo datetime-local (hora local)
+function paraCampoData(iso) {
+  const d = new Date(iso);
+  const dois = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}T${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
+
 function abrirCriarMesa() {
+  mesaEmEdicao = null;
+  formMesa.reset();
   msgMesa.textContent = '';
+  $('titulo-dialogo-mesa').textContent = 'Criar mesa';
+  $('botao-salvar-mesa').textContent = 'Criar mesa';
+  dialogoMesa.showModal();
+}
+
+function abrirEditarMesa(mesa) {
+  mesaEmEdicao = mesa;
+  msgMesa.textContent = '';
+  $('titulo-dialogo-mesa').textContent = 'Editar mesa';
+  $('botao-salvar-mesa').textContent = 'Salvar alterações';
+  formMesa.titulo.value = mesa.titulo;
+  formMesa.sistema.value = mesa.sistema;
+  formMesa.local.value = mesa.local;
+  formMesa.data_hora.value = paraCampoData(mesa.data_hora);
+  formMesa.vagas.value = mesa.vagas;
+  formMesa.descricao.value = mesa.descricao || '';
   dialogoMesa.showModal();
 }
 
@@ -303,14 +363,22 @@ formMesa.addEventListener('submit', async (evento) => {
   dados.data_hora = new Date(dados.data_hora).toISOString();
 
   try {
-    const r = await chamarApi('POST', '/api/mesas', dados);
+    const editando = mesaEmEdicao !== null;
+    const r = await chamarApi(
+      editando ? 'PUT' : 'POST',
+      editando ? `/api/mesas/${mesaEmEdicao.id}` : '/api/mesas',
+      dados
+    );
     if (!r.ok) {
-      msgMesa.textContent = r.dados.erro; // 400 ou 401
+      msgMesa.textContent = r.dados.erro; // 400, 401, 403, 404 ou 409
       return;
     }
     formMesa.reset();
     dialogoMesa.close();
-    avisoGlobal.textContent = `Mesa "${r.dados.titulo}" criada!`;
+    avisoGlobal.textContent = editando
+      ? `Mesa "${r.dados.titulo}" atualizada!`
+      : `Mesa "${r.dados.titulo}" criada!`;
+    mesaEmEdicao = null;
     carregarMesas();
   } catch {
     msgMesa.textContent = ERRO_REDE;

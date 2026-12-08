@@ -278,6 +278,7 @@ main {
 .cartao .meta { font-size: 0.9rem; color: var(--texto-suave); }
 .cartao .botao { align-self: flex-start; margin-top: 0.5rem; }
 .cartao .inscrito { font-size: 0.9rem; font-weight: 600; color: var(--realce); }
+.cartao .acoes { margin-top: 0.5rem; }
 
 /* ---------- sobre e perguntas frequentes ---------- */
 

@@ -165,7 +165,7 @@
   <dialog id="dialogo-mesa" aria-label="Criar mesa">
     <div class="conteudo">
       <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
-      <h2>Criar mesa</h2>
+      <h2 id="titulo-dialogo-mesa">Criar mesa</h2>
       <form id="form-mesa">
         <label>Título <input type="text" name="titulo" required maxlength="100"></label>
         <label>Sistema <input type="text" name="sistema" required maxlength="60"></label>
@@ -173,7 +173,7 @@
         <label>Data e hora <input type="datetime-local" name="data_hora" required></label>
         <label>Vagas <input type="number" name="vagas" required min="1" max="50"></label>
         <label>Descrição <textarea name="descricao" rows="3"></textarea></label>
-        <button type="submit" class="botao">Criar mesa</button>
+        <button type="submit" class="botao" id="botao-salvar-mesa">Criar mesa</button>
       </form>
       <p id="msg-mesa" role="status"></p>
     </div>
